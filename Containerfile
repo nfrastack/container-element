@@ -20,7 +20,8 @@ LABEL \
 ARG \
     ELEMENT_VERSION="v1.12.36" \
     ELEMENT_REPO_URL="https://github.com/element-hq/element-web" \
-    PATCH=TRUE 
+    PATCH=TRUE \
+    GIT_SHA
     
 ENV \
     IMAGE_NAME="nfrastack/element" \
@@ -32,37 +33,35 @@ COPY README.md /usr/src/container/README.md
 COPY patches/* /usr/src/patches/
 
 RUN echo "" && \
+    set -a && \
     BUILD_ENV=" \
                 10-nginx/NGINX_SITE_ENABLED=element \
               " && \
     ELEMENT_BUILD_DEPS_ALPINE=" \
                                 git \
-                                nodejs \
-                                npm \
                                 patch \
                              " \
                              && \
     ELEMENT_RUN_DEPS_ALPINE=" \
                             " \
                             && \
-    source /container/base/functions/container/build && \
-    container_build_log image && \
-    package update && \
-    package upgrade && \
-    package install \
+
+    nfx build log image && \
+    nfx package update && \
+    nfx package upgrade && \
+    nfx package install \
                     ELEMENT_BUILD_DEPS \
                     ELEMENT_RUN_DEPS \
                     && \
     \
-    package build go buildtime && \
-    package build yq && \
+    nfx package build node nodepkg buildtime && \
     \
-    npm install -g pnpm@11.23.0 && \
-    \
-    clone_git_repo "${ELEMENT_REPO_URL}" "${ELEMENT_VERSION}" /usr/src/element-web && \
+    npm install -g --force pnpm@11.23.0 && \
+    nfx build repo clone "${ELEMENT_REPO_URL}" "${ELEMENT_VERSION}" /usr/src/element-web && \
     cd /usr/src/element-web && \
     PATCH_VERS="" && \
-    if [ "${PATCH,,}" = "true" ]; then \
+    PATCH_LC=$(echo "${PATCH}" | tr '[:upper:]' '[:lower:]') && \
+    if [ "${PATCH_LC}" = "true" ]; then \
         for p in /usr/src/patches/*.patch; do \
             [ -f "$p" ] || continue; \
            name=$(basename $p .patch) && \
@@ -83,11 +82,12 @@ RUN echo "" && \
     mkdir -p /www/html && \
     cp -R apps/web/webapp/* /www/html/ && \
     \
-    container_build_log add "Element" "${ELEMENT_VERSION}" "${ELEMENT_REPO_URL}" && \
+    nfx build log add "Element" "${ELEMENT_VERSION}" "${ELEMENT_REPO_URL}" && \
     npm uninstall -g pnpm && \
-    package remove \
+    nfx package remove \
                     ELEMENT_BUILD_DEPS \
                     && \
-    package cleanup
+    nfx package cleanup && \
+    nfx build sbom snapshot
 
 COPY rootfs /

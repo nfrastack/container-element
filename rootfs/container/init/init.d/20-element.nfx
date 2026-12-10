@@ -1,0 +1,42 @@
+# SPDX-FileCopyrightText: © 2026 Nfrastack <code@nfrastack.com>
+#
+# SPDX-License-Identifier: MIT
+
+[init]
+name = 20-element
+manifest_version = 1
+run = sequential
+
+[step.bootstrap_filesystem]
+op = call
+func = element_bootstrap_filesystem
+on-fail = exit
+
+[step.generate_configuration]
+op = call
+func = element_generate_configuration
+on-fail = exit
+
+[step.generate_domain1]
+[if:DOMAIN01_HOST!=]
+op = call
+func = element_generate_domain1
+on-fail = warn
+
+[step.generate_domain2]
+[if:DOMAIN02_HOST!=]
+op = call
+func = element_generate_domain2
+on-fail = warn
+
+[step.generate_domain3]
+[if:DOMAIN03_HOST!=]
+op = call
+func = element_generate_domain3
+on-fail = warn
+
+[step.generate_nginx_multidomain]
+[if:DOMAIN01_HOST!=]
+op = call
+func = element_generate_nginx_multidomain
+on-fail = warn

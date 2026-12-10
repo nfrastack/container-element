@@ -1,0 +1,373 @@
+# SPDX-FileCopyrightText: © 2026 Nfrastack <code@nfrastack.com>
+#
+# SPDX-License-Identifier: MIT
+
+# Ported from the pre-nfx shell:
+#   functions/20-element: element_bootstrap_filesystem, element_generate_configuration
+#   init/init.d/20-element: generate_domain_config + nginx multidomain fragments
+# The base config is rendered from data/element/config.json.template so JSON keys
+# that contain dots (m.homeserver, UIFeature.*) stay literal.
+
+[func.element_bootstrap_filesystem]
+[func.element_bootstrap_filesystem.body.dirs]
+op = create_folder
+path = ${CONFIG_PATH}
+owner = ${NGINX_USER}:${NGINX_GROUP}
+mode = 775
+on-fail = exit
+
+[func.element_bootstrap_filesystem.body.symlink]
+op = symlink
+src = ${CONFIG_PATH%/}/${CONFIG_FILE}
+dest = ${NGINX_WEBROOT}/config.json
+on-fail = warn
+
+[func.element_generate_configuration]
+[func.element_generate_configuration.body.normalize-booleans]
+op = transform_var
+from = bool
+as = truefalse
+case = lower
+vars = ENABLE_CUSTOM_HOME_SERVER_URL,ENABLE_GUESTS,ENABLE_LOGIN_LANGUAGE_SELECTION,ENABLE_3PID_LOGIN,SETTINGS_SHOW_LABS,DEFAULT_ROOM_FEDERATE,SSO_AUTO_LOGIN,DEFAULT_ENABLE_BREADCRUMBS,DEFAULT_SHOW_POLLS_BUTTON,DEFAULT_SHOW_STICKERS_BUTTON,DEFAULT_SHOW_WELCOME_CHECKLIST,ENABLE_URL_PREVIEW,ENABLE_FEEDBACK,ENABLE_VOIP,ENABLE_WIDGETS,ENABLE_ADVANCED_SETTINGS,ENABLE_SHARE_QR,ENABLE_SHARE_SOCIAL,ENABLE_IDENTITY_SERVICES,ENABLE_3PID_SERVICES,ENABLE_REGISTRATION,ENABLE_PASSWORD_RESET,ENABLE_DEACTIVATE_ACCOUNT,ENABLE_ADVANCED_ENCRYPTION,ENABLE_ROOM_HISTORY_SETTINGS,ENABLE_RELATIVE_DATES,ENABLE_UNVERIFIED_SESSION_REMINDER,CALL_EXCLUSIVE,JITSI_SKIP_WELCOME_SCREEN,VOIP_OBEY_ASSERTED_IDENTITY
+
+[func.element_generate_configuration.body.disable-custom-urls-on]
+[if:ENABLE_CUSTOM_HOME_SERVER_URL=true]
+op = env
+set = DISABLE_CUSTOM_URLS=false
+
+[func.element_generate_configuration.body.disable-custom-urls-off]
+[if:ENABLE_CUSTOM_HOME_SERVER_URL!=true]
+op = env
+set = DISABLE_CUSTOM_URLS=true
+
+[func.element_generate_configuration.body.disable-guests-on]
+[if:ENABLE_GUESTS=true]
+op = env
+set = DISABLE_GUESTS=false
+
+[func.element_generate_configuration.body.disable-guests-off]
+[if:ENABLE_GUESTS!=true]
+op = env
+set = DISABLE_GUESTS=true
+
+[func.element_generate_configuration.body.disable-login-language-on]
+[if:ENABLE_LOGIN_LANGUAGE_SELECTION=true]
+op = env
+set = DISABLE_LOGIN_LANGUAGE_SELECTOR=false
+
+[func.element_generate_configuration.body.disable-login-language-off]
+[if:ENABLE_LOGIN_LANGUAGE_SELECTION!=true]
+op = env
+set = DISABLE_LOGIN_LANGUAGE_SELECTOR=true
+
+[func.element_generate_configuration.body.disable-3pid-login-on]
+[if:ENABLE_3PID_LOGIN=true]
+op = env
+set = DISABLE_3PID_LOGIN=false
+
+[func.element_generate_configuration.body.disable-3pid-login-off]
+[if:ENABLE_3PID_LOGIN!=true]
+op = env
+set = DISABLE_3PID_LOGIN=true
+
+[func.element_generate_configuration.body.logout-redirect-default]
+op = env
+set = LOGOUT_REDIRECT_JSON=null
+
+[func.element_generate_configuration.body.logout-redirect-set]
+[if:LOGOUT_REDIRECT_URL!=null]
+[if:LOGOUT_REDIRECT_URL!=]
+op = env
+set = LOGOUT_REDIRECT_JSON='"${LOGOUT_REDIRECT_URL}"'
+
+[func.element_generate_configuration.body.render-base]
+[if:file:${CONFIG_PATH%/}/${CONFIG_FILE}=missing]
+op = render_template
+src = /container/data/element/config.json.template
+dest = ${CONFIG_PATH%/}/${CONFIG_FILE}
+mode = 644
+newline = true
+vars = HOME_SERVER_URL,HOME_SERVER_NAME,IDENTITY_SERVER_URL,DISABLE_CUSTOM_URLS,DISABLE_GUESTS,DISABLE_LOGIN_LANGUAGE_SELECTOR,DISABLE_3PID_LOGIN,BRAND,INTEGRATIONS_UI_URL,INTEGRATIONS_REST_URL,BUG_REPORT_URL,DEFAULT_COUNTRY_CODE,SETTINGS_SHOW_LABS,DEFAULT_ROOM_FEDERATE,DEFAULT_THEME,DEFAULT_ENABLE_BREADCRUMBS,DEFAULT_SHOW_STICKERS_BUTTON,DEFAULT_SHOW_POLLS_BUTTON,DEFAULT_SHOW_WELCOME_CHECKLIST,ENABLE_URL_PREVIEW,ENABLE_FEEDBACK,ENABLE_VOIP,ENABLE_WIDGETS,ENABLE_ADVANCED_SETTINGS,ENABLE_SHARE_QR,ENABLE_SHARE_SOCIAL,ENABLE_IDENTITY_SERVICES,ENABLE_3PID_SERVICES,ENABLE_REGISTRATION,ENABLE_PASSWORD_RESET,ENABLE_DEACTIVATE_ACCOUNT,ENABLE_ADVANCED_ENCRYPTION,ENABLE_ROOM_HISTORY_SETTINGS,ENABLE_RELATIVE_DATES,ENABLE_UNVERIFIED_SESSION_REMINDER,JITSI_DOMAIN,JITSI_SKIP_WELCOME_SCREEN,VOIP_OBEY_ASSERTED_IDENTITY,CALL_URL,CALL_USER_LIMIT,CALL_BRAND,CALL_EXCLUSIVE,LOGOUT_REDIRECT_JSON,SSO_AUTO_LOGIN,MAP_STYLE_URL
+on-fail = exit
+
+[func.element_generate_configuration.body.homeserver]
+op = json
+file = ${CONFIG_PATH%/}/${CONFIG_FILE}
+path = default_server_config
+value = {"m.homeserver":{"base_url":"${HOME_SERVER_URL}","server_name":"${HOME_SERVER_NAME}"},"m.identity_server":{"base_url":"${IDENTITY_SERVER_URL}"}}
+on-fail = exit
+
+[func.element_generate_configuration.body.brand]
+op = json
+file = ${CONFIG_PATH%/}/${CONFIG_FILE}
+path = brand
+value = ${BRAND}
+on-fail = warn
+
+[func.element_generate_configuration.body.integrations-ui]
+op = json
+file = ${CONFIG_PATH%/}/${CONFIG_FILE}
+path = integrations_ui_url
+value = ${INTEGRATIONS_UI_URL}
+on-fail = warn
+
+[func.element_generate_configuration.body.integrations-rest]
+op = json
+file = ${CONFIG_PATH%/}/${CONFIG_FILE}
+path = integrations_rest_url
+value = ${INTEGRATIONS_REST_URL}
+on-fail = warn
+
+[func.element_generate_configuration.body.bug-report]
+op = json
+file = ${CONFIG_PATH%/}/${CONFIG_FILE}
+path = bug_report_endpoint_url
+value = ${BUG_REPORT_URL}
+on-fail = warn
+
+[func.element_generate_domain1]
+[func.element_generate_domain1.body.copy]
+op = install
+src = ${CONFIG_PATH%/}/${CONFIG_FILE}
+dest = ${CONFIG_PATH%/}/config.${DOMAIN01_HOST}.json
+owner = ${NGINX_USER}:${NGINX_GROUP}
+mode = 644
+on-fail = exit
+
+[func.element_generate_domain1.body.homeserver]
+op = json
+file = ${CONFIG_PATH%/}/config.${DOMAIN01_HOST}.json
+path = default_server_config
+value = {"m.homeserver":{"base_url":"${DOMAIN01_URL}","server_name":"${DOMAIN01_SERVER_NAME}"}}
+on-fail = exit
+
+[func.element_generate_domain1.body.brand]
+[if:DOMAIN01_BRAND!=]
+op = json
+file = ${CONFIG_PATH%/}/config.${DOMAIN01_HOST}.json
+path = brand
+value = ${DOMAIN01_BRAND}
+on-fail = warn
+
+[func.element_generate_domain1.body.permalink]
+op = json
+file = ${CONFIG_PATH%/}/config.${DOMAIN01_HOST}.json
+path = permalink_prefix
+value = ${DOMAIN01_PERMALINK_PREFIX}
+on-fail = warn
+
+[func.element_generate_domain1.body.welcome-bg]
+[if:DOMAIN01_BRANDING_WELCOME_BG!=]
+op = json
+file = ${CONFIG_PATH%/}/config.${DOMAIN01_HOST}.json
+path = branding.welcome_background_url
+value = ${DOMAIN01_BRANDING_WELCOME_BG}
+on-fail = warn
+
+[func.element_generate_domain1.body.logo]
+[if:DOMAIN01_BRANDING_LOGO!=]
+op = json
+file = ${CONFIG_PATH%/}/config.${DOMAIN01_HOST}.json
+path = branding.auth_header_logo_url
+value = ${DOMAIN01_BRANDING_LOGO}
+on-fail = warn
+
+[func.element_generate_domain1.body.welcome-url]
+[if:DOMAIN01_WELCOME_URL!=]
+op = json
+file = ${CONFIG_PATH%/}/config.${DOMAIN01_HOST}.json
+path = embedded_pages.welcome_url
+value = ${DOMAIN01_WELCOME_URL}
+on-fail = warn
+
+[func.element_generate_domain1.body.home-url]
+[if:DOMAIN01_HOME_URL!=]
+op = json
+file = ${CONFIG_PATH%/}/config.${DOMAIN01_HOST}.json
+path = embedded_pages.home_url
+value = ${DOMAIN01_HOME_URL}
+on-fail = warn
+
+[func.element_generate_domain2]
+[func.element_generate_domain2.body.copy]
+op = install
+src = ${CONFIG_PATH%/}/${CONFIG_FILE}
+dest = ${CONFIG_PATH%/}/config.${DOMAIN02_HOST}.json
+owner = ${NGINX_USER}:${NGINX_GROUP}
+mode = 644
+on-fail = exit
+
+[func.element_generate_domain2.body.homeserver]
+op = json
+file = ${CONFIG_PATH%/}/config.${DOMAIN02_HOST}.json
+path = default_server_config
+value = {"m.homeserver":{"base_url":"${DOMAIN02_URL}","server_name":"${DOMAIN02_SERVER_NAME}"}}
+on-fail = exit
+
+[func.element_generate_domain2.body.brand]
+[if:DOMAIN02_BRAND!=]
+op = json
+file = ${CONFIG_PATH%/}/config.${DOMAIN02_HOST}.json
+path = brand
+value = ${DOMAIN02_BRAND}
+on-fail = warn
+
+[func.element_generate_domain2.body.permalink]
+op = json
+file = ${CONFIG_PATH%/}/config.${DOMAIN02_HOST}.json
+path = permalink_prefix
+value = ${DOMAIN02_PERMALINK_PREFIX}
+on-fail = warn
+
+[func.element_generate_domain2.body.welcome-bg]
+[if:DOMAIN02_BRANDING_WELCOME_BG!=]
+op = json
+file = ${CONFIG_PATH%/}/config.${DOMAIN02_HOST}.json
+path = branding.welcome_background_url
+value = ${DOMAIN02_BRANDING_WELCOME_BG}
+on-fail = warn
+
+[func.element_generate_domain2.body.logo]
+[if:DOMAIN02_BRANDING_LOGO!=]
+op = json
+file = ${CONFIG_PATH%/}/config.${DOMAIN02_HOST}.json
+path = branding.auth_header_logo_url
+value = ${DOMAIN02_BRANDING_LOGO}
+on-fail = warn
+
+[func.element_generate_domain2.body.welcome-url]
+[if:DOMAIN02_WELCOME_URL!=]
+op = json
+file = ${CONFIG_PATH%/}/config.${DOMAIN02_HOST}.json
+path = embedded_pages.welcome_url
+value = ${DOMAIN02_WELCOME_URL}
+on-fail = warn
+
+[func.element_generate_domain2.body.home-url]
+[if:DOMAIN02_HOME_URL!=]
+op = json
+file = ${CONFIG_PATH%/}/config.${DOMAIN02_HOST}.json
+path = embedded_pages.home_url
+value = ${DOMAIN02_HOME_URL}
+on-fail = warn
+
+[func.element_generate_domain3]
+[func.element_generate_domain3.body.copy]
+op = install
+src = ${CONFIG_PATH%/}/${CONFIG_FILE}
+dest = ${CONFIG_PATH%/}/config.${DOMAIN03_HOST}.json
+owner = ${NGINX_USER}:${NGINX_GROUP}
+mode = 644
+on-fail = exit
+
+[func.element_generate_domain3.body.homeserver]
+op = json
+file = ${CONFIG_PATH%/}/config.${DOMAIN03_HOST}.json
+path = default_server_config
+value = {"m.homeserver":{"base_url":"${DOMAIN03_URL}","server_name":"${DOMAIN03_SERVER_NAME}"}}
+on-fail = exit
+
+[func.element_generate_domain3.body.brand]
+[if:DOMAIN03_BRAND!=]
+op = json
+file = ${CONFIG_PATH%/}/config.${DOMAIN03_HOST}.json
+path = brand
+value = ${DOMAIN03_BRAND}
+on-fail = warn
+
+[func.element_generate_domain3.body.permalink]
+op = json
+file = ${CONFIG_PATH%/}/config.${DOMAIN03_HOST}.json
+path = permalink_prefix
+value = ${DOMAIN03_PERMALINK_PREFIX}
+on-fail = warn
+
+[func.element_generate_domain3.body.welcome-bg]
+[if:DOMAIN03_BRANDING_WELCOME_BG!=]
+op = json
+file = ${CONFIG_PATH%/}/config.${DOMAIN03_HOST}.json
+path = branding.welcome_background_url
+value = ${DOMAIN03_BRANDING_WELCOME_BG}
+on-fail = warn
+
+[func.element_generate_domain3.body.logo]
+[if:DOMAIN03_BRANDING_LOGO!=]
+op = json
+file = ${CONFIG_PATH%/}/config.${DOMAIN03_HOST}.json
+path = branding.auth_header_logo_url
+value = ${DOMAIN03_BRANDING_LOGO}
+on-fail = warn
+
+[func.element_generate_domain3.body.welcome-url]
+[if:DOMAIN03_WELCOME_URL!=]
+op = json
+file = ${CONFIG_PATH%/}/config.${DOMAIN03_HOST}.json
+path = embedded_pages.welcome_url
+value = ${DOMAIN03_WELCOME_URL}
+on-fail = warn
+
+[func.element_generate_domain3.body.home-url]
+[if:DOMAIN03_HOME_URL!=]
+op = json
+file = ${CONFIG_PATH%/}/config.${DOMAIN03_HOST}.json
+path = embedded_pages.home_url
+value = ${DOMAIN03_HOME_URL}
+on-fail = warn
+
+[func.element_generate_nginx_multidomain]
+[func.element_generate_nginx_multidomain.body.map-header]
+op = write_file
+file = ${NGINX_CONFIG_PATH%/}/sites.enabled/element/server-pre/10-element-multidomain.conf
+owner = root:root
+mode = 644
+text = map $$host $$element_config_file {
+text =     default /www/html/config.json;
+
+[func.element_generate_nginx_multidomain.body.map-domain1]
+[if:DOMAIN01_HOST!=]
+op = write_file
+file = ${NGINX_CONFIG_PATH%/}/sites.enabled/element/server-pre/10-element-multidomain.conf
+append = true
+owner = root:root
+mode = 644
+text =     ${DOMAIN01_HOST} /www/html/config.${DOMAIN01_HOST}.json;
+
+[func.element_generate_nginx_multidomain.body.map-domain2]
+[if:DOMAIN02_HOST!=]
+op = write_file
+file = ${NGINX_CONFIG_PATH%/}/sites.enabled/element/server-pre/10-element-multidomain.conf
+append = true
+owner = root:root
+mode = 644
+text =     ${DOMAIN02_HOST} /www/html/config.${DOMAIN02_HOST}.json;
+
+[func.element_generate_nginx_multidomain.body.map-domain3]
+[if:DOMAIN03_HOST!=]
+op = write_file
+file = ${NGINX_CONFIG_PATH%/}/sites.enabled/element/server-pre/10-element-multidomain.conf
+append = true
+owner = root:root
+mode = 644
+text =     ${DOMAIN03_HOST} /www/html/config.${DOMAIN03_HOST}.json;
+
+[func.element_generate_nginx_multidomain.body.map-footer]
+op = write_file
+file = ${NGINX_CONFIG_PATH%/}/sites.enabled/element/server-pre/10-element-multidomain.conf
+append = true
+owner = root:root
+mode = 644
+text = }
+
+[func.element_generate_nginx_multidomain.body.location]
+op = write_file
+file = ${NGINX_CONFIG_PATH%/}/sites.enabled/element/server-begin/10-element-multidomain.conf
+owner = root:root
+mode = 644
+text =
+text = location = /config.json {
+text =     rewrite ^ /__config/$$host last;
+text = }
+text = location ~ ^/__config/(?<element_host>.+)$ {
+text =     internal;
+text =     alias ${CONFIG_PATH%/}/config.$$element_host.json;
+text = }

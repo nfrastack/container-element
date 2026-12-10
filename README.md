@@ -23,6 +23,7 @@ There are custom patches applied to resolve some issues that have appeared in th
 * [Maintenance](#maintenance)
   * [Shell Access](#shell-access)
 * [Support & Maintenance](#support--maintenance)
+* [Security](#security)
 * [License](#license)
 * [References](#references)
 
@@ -58,7 +59,12 @@ Have a look at the container registries and see what tags are available.
 
 #### Multi-Architecture Support
 
-Images are built for `amd64` by default, with optional support for `arm64` and other architectures.
+Images are built for `amd64` and `arm64`.
+
+#### Rootless Support
+
+Images run rootless two ways: With a user namespace (rootless Podman, Docker userns-remap) everything works as-is. With `--user UID:GID`, use GID `0` (eg `--user $(id -u):0`) so group writable paths stay accessible. User/Group setup is skipped automatically since you are already that UID. See [base image docs](https://github.com/nfrastack/container-base#running-as-rootless) for details.
+
 
 ### Quick Start
 
@@ -182,6 +188,12 @@ For debugging and maintenance, `bash` and `sh` are available in the container.
 * To report bugs, submit a [Bug Report](issues/new). Usage questions will be closed as not-a-bug.
 * Feature requests are welcome, but not guaranteed. For prioritized development, consider a support agreement.
 * Updates are best-effort, with priority given to active production use and support agreements.
+
+## Security
+
+Do not report security issues in the public issue tracker. See
+[SECURITY.md](SECURITY.md) for the private reporting channels, what is in
+scope, and our disclosure policy.
 
 ## License
 

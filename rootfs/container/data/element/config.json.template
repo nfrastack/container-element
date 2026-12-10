@@ -1,0 +1,84 @@
+{
+    "default_server_config": {
+        "m.homeserver": {
+            "base_url": "{{HOME_SERVER_URL}}",
+            "server_name": "{{HOME_SERVER_NAME}}"
+        },
+        "m.identity_server": {
+            "base_url": "{{IDENTITY_SERVER_URL}}"
+        }
+    },
+    "disable_custom_urls": {{DISABLE_CUSTOM_URLS}},
+    "disable_guests": {{DISABLE_GUESTS}},
+    "disable_login_language_selector": {{DISABLE_LOGIN_LANGUAGE_SELECTOR}},
+    "disable_3pid_login": {{DISABLE_3PID_LOGIN}},
+    "brand": "{{BRAND}}",
+    "integrations_ui_url": "{{INTEGRATIONS_UI_URL}}",
+    "integrations_rest_url": "{{INTEGRATIONS_REST_URL}}",
+    "integrations_widgets_urls": [
+        "https://scalar.vector.im/_matrix/integrations/v1",
+        "https://scalar.vector.im/api",
+        "https://scalar-staging.vector.im/_matrix/integrations/v1",
+        "https://scalar-staging.vector.im/api",
+        "https://scalar-staging.riot.im/scalar/api"
+    ],
+    "bug_report_endpoint_url": "{{BUG_REPORT_URL}}",
+    "uisi_autorageshake_app": "element-auto-uisi",
+    "default_country_code": "{{DEFAULT_COUNTRY_CODE}}",
+    "show_labs_settings": {{SETTINGS_SHOW_LABS}},
+    "features": {},
+    "default_federate": {{DEFAULT_ROOM_FEDERATE}},
+    "default_theme": "{{DEFAULT_THEME}}",
+    "room_directory": {
+        "servers": [
+            "matrix.org"
+        ]
+    },
+    "enable_presence_by_hs_url": {
+        "https://matrix.org": false,
+        "https://matrix-client.matrix.org": false
+    },
+    "setting_defaults": {
+        "breadcrumbs": {{DEFAULT_ENABLE_BREADCRUMBS}},
+        "MessageComposerInput.showStickersButton": {{DEFAULT_SHOW_STICKERS_BUTTON}},
+        "MessageComposerInput.showPollsButton": {{DEFAULT_SHOW_POLLS_BUTTON}},
+        "FTUE.userOnboardingButton": {{DEFAULT_SHOW_WELCOME_CHECKLIST}},
+        "UIFeature.urlPreviews": {{ENABLE_URL_PREVIEW}},
+        "UIFeature.feedback": {{ENABLE_FEEDBACK}},
+        "UIFeature.voip": {{ENABLE_VOIP}},
+        "UIFeature.widgets": {{ENABLE_WIDGETS}},
+        "UIFeature.advancedSettings": {{ENABLE_ADVANCED_SETTINGS}},
+        "UIFeature.shareQrCode": {{ENABLE_SHARE_QR}},
+        "UIFeature.shareSocial": {{ENABLE_SHARE_SOCIAL}},
+        "UIFeature.identityServer": {{ENABLE_IDENTITY_SERVICES}},
+        "UIFeature.thirdPartyIdidentityServer": {{ENABLE_3PID_SERVICES}},
+        "UIFeature.registration": {{ENABLE_REGISTRATION}},
+        "UIFeature.passwordReset": {{ENABLE_PASSWORD_RESET}},
+        "UIFeature.deactivate": {{ENABLE_DEACTIVATE_ACCOUNT}},
+        "UIFeature.advancedEncryption": {{ENABLE_ADVANCED_ENCRYPTION}},
+        "UIFeature.roomHistorySettings": {{ENABLE_ROOM_HISTORY_SETTINGS}},
+        "UIFeature.TimelineEnableRelativeDates": {{ENABLE_RELATIVE_DATES}},
+        "UIFeature.BulkUnverifiedSessionsReminder": {{ENABLE_UNVERIFIED_SESSION_REMINDER}}
+    },
+    "jitsi": {
+        "preferred_domain": "{{JITSI_DOMAIN}}"
+    },
+    "jitsi_widget": {
+        "skip_built_in_welcome_screen": {{JITSI_SKIP_WELCOME_SCREEN}}
+    },
+    "voip": {
+        "obey_asserted_identity": {{VOIP_OBEY_ASSERTED_IDENTITY}}
+    },
+    "element_call": {
+        "url": "{{CALL_URL}}",
+        "participant_limit": {{CALL_USER_LIMIT}},
+        "brand": "{{CALL_BRAND}}",
+        "exclusive": {{CALL_EXCLUSIVE}}
+    },
+    "logout_redirect_url": {{LOGOUT_REDIRECT_JSON}},
+    "sso_redirect_options": {
+        "immediate": {{SSO_AUTO_LOGIN}},
+        "on_welcome_page": true
+    },
+    "map_style_url": "{{MAP_STYLE_URL}}"
+}
